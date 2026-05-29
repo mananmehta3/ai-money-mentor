@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { getScoreColor, getScoreLabel, calculateLocalScore } from '../utils/scoreCalculator';
+import { getScoreColor, getScoreLabel, calculateLocalScore, calculateDataConfidence } from '../utils/scoreCalculator';
 import ScoreBreakdown from '../components/score/ScoreBreakdown';
 import WhatIfSimulator from '../components/score/WhatIfSimulator';
 import SIPCalculator from '../components/score/SIPCalculator';
@@ -37,6 +37,7 @@ export default function HealthScoreTab() {
   const label = getScoreLabel(displayScore);
 
   const history = HISTORY.map((h) => (h.month === 'Now' ? { ...h, score: displayScore } : h));
+  const { confidence, sources } = calculateDataConfidence(state.userData);
 
   if (view === 'sip') {
     return <SIPCalculator onBack={() => setView('main')} />;
@@ -106,6 +107,8 @@ export default function HealthScoreTab() {
           dimensions={dimensions}
           completedActions={completedActions}
           onToggleAction={(key) => dispatch({ type: 'TOGGLE_ACTION', payload: key })}
+          confidence={confidence}
+          sources={sources}
         />
       </div>
 

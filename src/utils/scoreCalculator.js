@@ -99,6 +99,21 @@ export function getScoreLabel(score) {
   return 'Needs Work';
 }
 
+export function calculateDataConfidence(userData) {
+  const { basicInfo, expenses, investments, protection, goals } = userData;
+  let score = 0;
+  const sources = [];
+
+  if (Number(basicInfo.income) > 0) { score += 25; sources.push('income'); }
+  if (Number(expenses.rent) > 0 || Number(expenses.other) > 0) { score += 20; sources.push('expenses'); }
+  if (Number(investments.sip) > 0) { score += 15; sources.push('SIP'); }
+  if (Number(protection.emergencyMonths) > 0) { score += 15; sources.push('emergency fund'); }
+  if (protection.hasHealth || protection.hasTerm) { score += 10; sources.push('insurance'); }
+  if (goals && goals.length > 0) { score += 15; sources.push('goals'); }
+
+  return { confidence: Math.min(95, score), sources };
+}
+
 export function getDimColor(score) {
   if (score >= 8) return 'bg-emerald-500';
   if (score >= 6) return 'bg-green-500';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { analyzeLifeEvent } from '../services/claudeService';
-import { calculateLocalScore } from '../utils/scoreCalculator';
+import { calculateLocalScore, calculateDataConfidence } from '../utils/scoreCalculator';
 import ActionCard from '../components/score/ActionCard';
 
 function parseScoreImpact(scoreImpact) {
@@ -97,7 +97,7 @@ function EventDetails({ eventType, onBack, onSubmit }) {
   );
 }
 
-function ActionPlan({ plan, eventType, onDone }) {
+function ActionPlan({ plan, eventType, onDone, confidence, sources }) {
   if (!plan) return null;
   return (
     <div className="space-y-4">
@@ -127,6 +127,8 @@ function ActionPlan({ plan, eventType, onDone }) {
           action={`${action.title}: ${action.detail}`}
           priority={action.priority}
           scoreImpact={action.scoreImpact}
+          confidence={confidence}
+          sources={sources}
         />
       ))}
 
@@ -144,6 +146,7 @@ function ActionPlan({ plan, eventType, onDone }) {
 
 export default function LifeEventsTab() {
   const { state, dispatch } = useApp();
+  const { confidence, sources } = calculateDataConfidence(state.userData);
   const [step, setStep] = useState(STEP.SELECT);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [actionPlan, setActionPlan] = useState(null);
@@ -268,7 +271,7 @@ export default function LifeEventsTab() {
       )}
 
       {step === STEP.PLAN && actionPlan && selectedEvent && (
-        <ActionPlan plan={actionPlan} eventType={selectedEvent} onDone={handleDone} />
+        <ActionPlan plan={actionPlan} eventType={selectedEvent} onDone={handleDone} confidence={confidence} sources={sources} />
       )}
     </div>
   );
