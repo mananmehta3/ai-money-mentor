@@ -1,5 +1,6 @@
-import { useApp, TABS, SCREENS } from '../context/AppContext';
-import { getScoreColor, getScoreLabel, calculateLocalScore } from '../utils/scoreCalculator';
+import { useState } from 'react';
+import { useApp, TABS } from '../context/AppContext';
+import { getScoreColor, getScoreLabel, calculateLocalScore, calculateDataConfidence } from '../utils/scoreCalculator';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -17,10 +18,14 @@ const NUDGES = [
 
 export default function HomeTab() {
   const { state, dispatch } = useApp();
+  const [actionFeedback, setActionFeedback] = useState(null); // null | 'up' | 'down' | 'skip'
+
   const scoreData = state.scoreData || calculateLocalScore(state.userData);
   const { overallScore, topAction, dimensions } = scoreData;
   const color = getScoreColor(overallScore);
   const label = getScoreLabel(overallScore);
+
+  const { confidence, sources } = calculateDataConfidence(state.userData);
 
   const income = Number(state.userData.basicInfo.income) || 0;
   const totalExpenses =
@@ -31,6 +36,7 @@ export default function HomeTab() {
   const sip = Number(state.userData.investments.sip) || 0;
 
   const nudge = NUDGES[overallScore % NUDGES.length];
+  const showLowConfidence = confidence < 60;
 
   return (
     <div className="px-4 py-6 space-y-4">
@@ -90,7 +96,45 @@ export default function HomeTab() {
       {/* #1 Action */}
       <div className="bg-emerald-950/60 border border-emerald-900/60 rounded-2xl p-4">
         <p className="text-xs text-emerald-400 font-semibold uppercase tracking-wider mb-2">#1 Action Today</p>
-        <p className="text-sm text-white leading-relaxed">{topAction}</p>
+
+        {showLowConfidence ? (
+          <div className="bg-slate-800/60 rounded-xl p-3 mb-2">
+            <p className="text-xs text-amber-400 font-semibold mb-1">⚠️ Limited data</p>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              We don't have enough data to advise on this yet. Manually check:{' '}
+              <span className="text-slate-300">income → expenses → emergency fund → SIP.</span>
+            </p>
+          </div>
+        ) : (
+          <p className="text-sm text-white leading-relaxed mb-2">{topAction}</p>
+        )}
+
+        {!showLowConfidence && (
+          <p className="text-xs text-slate-600 mb-2">
+            ~{confidence}% confidence · Based on your {sources.slice(0, 3).join(', ')} data
+          </p>
+        )}
+
+        <div className="border-t border-emerald-900/40 pt-2.5">
+          {actionFeedback === null ? (
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => setActionFeedback('skip')}
+                className="text-xs text-slate-400 hover:text-white underline underline-offset-2 transition-colors"
+              >
+                Doesn't apply to me
+              </button>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-slate-300 font-medium">Helpful?</span>
+                <button onClick={() => setActionFeedback('up')} className="text-base hover:scale-125 transition-transform">👍</button>
+                <button onClick={() => setActionFeedback('down')} className="text-base hover:scale-125 transition-transform">👎</button>
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-emerald-400 text-center">✓ Thanks for your feedback</p>
+          )}
+          <p className="text-xs text-slate-700 text-center mt-1.5">Educational only · Not SEBI-registered advice</p>
+        </div>
       </div>
 
       {/* Quick stats */}

@@ -183,7 +183,7 @@ export default function ProfileTab() {
           ) : scoreData.overallScore}
         </div>
         <div>
-          <p className="text-white font-bold text-lg">Money Health</p>
+          <p className="text-white font-bold text-lg">{basicInfo.name || 'My Profile'}</p>
           <p className="text-slate-400 text-sm">
             {basicInfo.employment ? EMPLOYMENT_LABELS[basicInfo.employment] : 'Financial Profile'} · {basicInfo.city}
           </p>
